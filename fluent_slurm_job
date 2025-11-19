@@ -1,0 +1,16 @@
+#!/bin/bash
+#SBATCH --job-name=Fluent_CPU
+#SBATCH --output=fluent_%j.out
+#SBATCH --error=fluent_%j.err
+#SBATCH --nodes=4                
+#SBATCH --time=72:00:00 
+
+module purge
+module load ansys/2024R2                  
+
+cd $SLURM_SUBMIT_DIR
+
+fluent 3ddp -g -t$SLURM_NTASKS \
+       -cnf=$SLURM_JOB_NODELIST \
+       -mpi=intel -pib \
+       -i run_journal.jou > fluent_cpu.log 2>&1
