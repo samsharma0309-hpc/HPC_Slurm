@@ -1,0 +1,29 @@
+#!/bin/bash
+#SBATCH --job-name=Ansys_Bridge
+#SBATCH --output=ansys.out
+#SBATCH --error=ansys.err     
+#SBATCH --nodes=2
+#SBATCH --ntasks-per-node=128      # adjust to your cluster
+#SBATCH --cpus-per-task=1
+#SBATCH --time=48:00:00
+#SBATCH --account=your_account
+
+# Load ANSYS module
+module purge
+module load ansys/24.1 
+# module load intel mpi/2020 
+# Environment variables
+export I_MPI_PIN_DOMAIN=socket  
+export KMP_AFFINITY=compact
+#export ANSYS_LIC_DIR=/opt/ansys_inc/shared_files/licensing
+
+# Working directory
+cd $SLURM_SUBMIT_DIR
+
+# Hostfile 
+cat $SLURM_JOB_NODELIST > hostlist.txt
+
+# Run ANSYS Mechanical APDL (Distributed)
+ansys241 -dis -mpi intel2018 -np $SLURM_NTASKS \
+         -hostlist hostlist.txt \
+         -i input.dat -o solve.out -j bridge_job
